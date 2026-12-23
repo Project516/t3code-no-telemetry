@@ -76,11 +76,11 @@ T3 Code sends OpenTelemetry traces for T3 Connect connections to Axiom. The rele
 - **Desktop app window.** It asks the desktop app, which checks the same policy and variables.
 - **Browser on a page your server serves.** It exports only when that server allows relay tracing ([publicConfig.ts#L83-L90](https://github.com/pingdotgg/t3code/blob/v0.1.17/apps/web/src/cloud/publicConfig.ts#L83-L90)), so the server's policy covers it.
 - **Hosted web app** (`app.t3.codes`). It always exports when its build has the Axiom config. No setting reaches it. Block the host to stop it.
-- **Mobile app.** Turn off **Send connection traces** in **Settings > About > Diagnostics**. The server's policy and variables do not reach the phone.
+- **Mobile app.** Turn off **Send connection traces** in **Settings > About > Diagnostics** ([ConnectionTracesSwitch.tsx#L57](https://github.com/pingdotgg/t3code/blob/v0.1.17/apps/mobile/src/features/observability/ConnectionTracesSwitch.tsx#L57)). The server's policy and variables do not reach the phone.
 
 ### Mobile crash reports
 
-The iOS and Android apps send crash reports and startup timings through the T3 Connect relay. Turn them off in the app under **Settings > About > Diagnostics > Send crash reports**.
+The iOS and Android apps send crash reports and startup timings through the T3 Connect relay. Turn them off in the app under **Settings > About > Diagnostics > Send crash reports** ([SettingsDiagnosticsRouteScreen.tsx#L196](https://github.com/pingdotgg/t3code/blob/v0.1.17/apps/mobile/src/features/diagnostics/SettingsDiagnosticsRouteScreen.tsx#L196)).
 
 ## What this repo cannot turn off
 
@@ -99,16 +99,16 @@ The iOS and Android apps send crash reports and startup timings through the T3 C
 
 Upstream merged a telemetry setting on 2026-12-22 ([#56412](https://github.com/pingdotgg/t3code/pull/56412)). It is in the nightly builds from [`v0.1.18-nightly.20261222.6627`](https://github.com/pingdotgg/t3code/tree/v0.1.18-nightly.20261222.6627), and in no stable release yet. **Settings > General > Privacy & telemetry** gets three levels: Off, Minimal and Full. Minimal is the default, so usage events stay on until you change it.
 
-The policy and variables from this repo take precedence over that setting and lock it to Off ([nightly telemetry doc](https://github.com/pingdotgg/t3code/blob/v0.1.18-nightly.20261222.6627/docs/user/telemetry.md#environment-variables-and-managed-policies)).
+The policy, `T3CODE_TELEMETRY_ENABLED=false` and `DO_NOT_TRACK=1` each take precedence over that setting and lock it to Off ([otelEnvironment.ts#L377-L382](https://github.com/pingdotgg/t3code/blob/v0.1.18-nightly.20261222.6627/packages/shared/src/otelEnvironment.ts#L377-L382), [nightly telemetry doc](https://github.com/pingdotgg/t3code/blob/v0.1.18-nightly.20261222.6627/docs/user/telemetry.md#environment-variables-and-managed-policies)). `T3CODE_OTEL_SDK_DISABLED=true` stops only relay traces and does not lock the setting.
 
 ## Changes since v0.1.12
 
 These are in v0.1.17. The opt-outs did not change.
 
-- Events carry the WSL distro's family. v0.1.12 sent its full name, which users can choose themselves ([#43543](https://github.com/pingdotgg/t3code/pull/43543)).
-- Upstream removed the PostHog names from the code. `T3CODE_POSTHOG_KEY` and `T3CODE_POSTHOG_HOST` are now `T3CODE_TELEMETRY_KEY` and `T3CODE_TELEMETRY_HOST` ([#43099](https://github.com/pingdotgg/t3code/pull/43099)).
-- Automatic agent feedback adds the error code of the failed call, and one machine sends the same problem at most once in 24 hours ([#46222](https://github.com/pingdotgg/t3code/pull/46222)).
-- A policy written for an older version no longer stops T3 Code from starting when a new version adds a field to a setting the policy manages ([#57234](https://github.com/pingdotgg/t3code/pull/57234)). The policy from this repo manages no settings, so it was not affected.
+- Events carry the WSL distro's family. v0.1.12 sent its full name, which users can choose themselves ([AnalyticsService.ts#L85-L108](https://github.com/pingdotgg/t3code/blob/v0.1.17/apps/server/src/telemetry/AnalyticsService.ts#L85-L108), [#43543](https://github.com/pingdotgg/t3code/pull/43543)).
+- Upstream removed the PostHog names from the code. `T3CODE_POSTHOG_KEY` and `T3CODE_POSTHOG_HOST` are now `T3CODE_TELEMETRY_KEY` and `T3CODE_TELEMETRY_HOST` ([AnalyticsService.ts#L70-L76](https://github.com/pingdotgg/t3code/blob/v0.1.17/apps/server/src/telemetry/AnalyticsService.ts#L70-L76), [#43099](https://github.com/pingdotgg/t3code/pull/43099)).
+- Automatic agent feedback adds the error code of the failed call, and one machine sends the same problem at most once in 24 hours ([FeedbackReport.ts#L93-L95](https://github.com/pingdotgg/t3code/blob/v0.1.17/apps/server/src/feedback/FeedbackReport.ts#L93-L95), [FeedbackStore.ts#L239](https://github.com/pingdotgg/t3code/blob/v0.1.17/apps/server/src/feedback/FeedbackStore.ts#L239), [#46222](https://github.com/pingdotgg/t3code/pull/46222)).
+- A policy written for an older version no longer stops T3 Code from starting when a new version adds a field to a setting the policy manages ([managedSettings.ts#L124-L140](https://github.com/pingdotgg/t3code/blob/v0.1.17/apps/server/src/policy/managedSettings.ts#L124-L140), [#57234](https://github.com/pingdotgg/t3code/pull/57234)). The policy from this repo manages no settings, so it was not affected.
 
 ## Changes in v0.1.12
 
