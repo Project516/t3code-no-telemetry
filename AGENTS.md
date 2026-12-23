@@ -14,6 +14,6 @@ Turn off T3 Code telemetry using only T3 Code's own configuration, so users keep
 ## Glossary
 
 - **Managed policy**: T3 Code's admin config file (`/etc/t3code/policy.json` on Linux). `limits.telemetry: false` turns off analytics and relay traces in the server and desktop app, and environment variables cannot turn them back on.
-- **Product analytics**: events the server batches to `ingest.t3.codes`, which forwards them to PostHog.
+- **Product analytics**: events the server batches to `ingest.t3.codes`.
 - **Relay traces**: OpenTelemetry spans about T3 Connect connections, sent to Axiom.
 - **Marker**: the `# t3-no-telemetry` comment on every line the script adds, which `--uninstall` uses to find them.
